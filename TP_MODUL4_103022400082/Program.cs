@@ -1,74 +1,80 @@
 ﻿using System;
 using System.Collections.Generic;
-
-
-    // Bagian C: Table-Driven
     class KodePos
     {
         public string getKodePos(string kelurahan)
         {
-            Dictionary<string, string> tabel = new Dictionary<string, string>()
+            Dictionary<string, string> tabelKodePos = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
-                {"Batununggal", "40266"}, {"Kujangsari", "40287"}, {"Mengger", "40267"},
-                {"Wates", "40256"}, {"Cijaura", "40287"}, {"Jatisari", "40286"},
-                {"Margasari", "40286"}, {"Sekejati", "40286"}, {"Kebonwaru", "40272"},
+                {"Batununggal", "40266"}, 
+                {"Kujangsari", "40287"},
+                {"Mengger", "40267"}, 
+                {"Wates", "40256"},
+                {"Cijaura", "40287"}, 
+                {"Jatisari", "40286"},
+                {"Margasari", "40286"},
+                {"Sekejati", "40286"},
+                {"Kebonwaru", "40272"}, 
                 {"Maleer", "40274"}
             };
 
-            return tabel.ContainsKey(kelurahan) ? tabel[kelurahan] : "Tidak ditemukan";
+            return tabelKodePos.TryGetValue(kelurahan, out string kode) ? kode : "Kelurahan tidak ditemukan";
         }
     }
 
-    // Bagian E: State-Based Construction
-    class DoorMachine
+class DoorMachine
+{
+    public enum State { Terkunci, Terbuka };
+    private State currentState;
+
+    public DoorMachine()
     {
-        // Enum untuk merepresentasikan State sesuai diagram di gambar
-        public enum State { Terkunci, Terbuka }
-        public State currentState;
-
-        public DoorMachine()
-        {
-            // Instruksi: "asumsikan state awal adalah terkunci"
-            currentState = State.Terkunci;
-            Console.WriteLine("Pintu terkunci");
-        }
-
-        public void BukaPintu()
-        {
-            if (currentState == State.Terkunci)
-            {
-                currentState = State.Terbuka;
-                Console.WriteLine("Pintu tidak terkunci");
-            }
-        }
-
-        public void KunciPintu()
-        {
-            if (currentState == State.Terbuka)
-            {
-                currentState = State.Terkunci;
-                Console.WriteLine("Pintu terkunci");
-            }
-        }
+        currentState = State.Terkunci;
+        Console.WriteLine("Pintu terkunci");
     }
 
-    class Program
+    public void BukaPintu()
     {
-        static void Main(string[] args)
+        currentState = State.Terbuka;
+        Console.WriteLine("Pintu tidak terkunci");
+    }
+
+    public void KunciPintu()
+    {
+        currentState = State.Terkunci;
+        Console.WriteLine("Pintu terkunci");
+    }
+}
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        KodePos kodePos = new KodePos();
+        Console.Write("Masukkan nama Kelurahan: ");
+        string inputKelurahan = Console.ReadLine();
+        Console.WriteLine($"Kode Pos: {kodePos.getKodePos(inputKelurahan)}\n");
+
+        DoorMachine pintu = new DoorMachine();
+
+        while (true)
         {
-            // Simulasi Bagian C
-            Console.WriteLine("--- Output Kode Pos ---");
-            KodePos kp = new KodePos();
-            string kel = "Batununggal";
-            Console.WriteLine($"Kelurahan: {kel}, Kode Pos: {kp.getKodePos(kel)}");
-            Console.WriteLine();
+            Console.Write("Masukkan perintah pintu (Buka/Kunci/Keluar): ");
+            string perintah = Console.ReadLine();
 
-            // Simulasi Bagian E
-            Console.WriteLine("--- Simulasi Door Machine ---");
-            DoorMachine pintu = new DoorMachine(); // Output: Pintu terkunci
-
-            // Simulasi perubahan state sesuai diagram
-            pintu.BukaPintu();  // Output: Pintu tidak terkunci
-            pintu.KunciPintu(); // Output: Pintu terkunci
+            if (perintah.Equals("Keluar", StringComparison.OrdinalIgnoreCase))
+                break;
+            else if (perintah.Equals("Buka", StringComparison.OrdinalIgnoreCase))
+                pintu.BukaPintu();
+            else if (perintah.Equals("Kunci", StringComparison.OrdinalIgnoreCase))
+                pintu.KunciPintu();
+            else
+                Console.WriteLine("Perintah tidak valid.");
         }
     }
+}
+
+
+
+
+
